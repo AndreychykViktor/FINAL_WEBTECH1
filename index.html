@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Škrt! – zápalkové hlavolamy</title>
+  <meta name="description" content="Škrt! – zápalkové hlavolamy s rovnicami, rímskymi číslicami a logickými úlohami. Hrá sa myšou aj prstom.">
+  <meta name="theme-color" content="#1d2b36">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#hra">
+      <img src="icons/favicon.svg" alt="" width="36" height="36">
+      <span>Škrt!<small>zápalkové hlavolamy</small></span>
+    </a>
+    <nav aria-label="Hlavné menu">
+      <ul>
+        <li><a href="#hra">Hra</a></li>
+        <li><a href="#navod">Popis a návod</a></li>
+        <li><button type="button" id="install-btn" class="btn btn-small" hidden>Nainštalovať</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ===== Hra ===== -->
+    <section id="hra" class="game" aria-labelledby="game-heading">
+      <h1 id="game-heading">Zápalkové hlavolamy</h1>
+      <p id="load-status" class="status" role="status">Načítavam úlohy…</p>
+
+      <!-- Výber kategórie -->
+      <div id="category-view" hidden>
+        <p class="lead">Vyber si kategóriu. Úlohy sa zobrazujú náhodne a kým neodohráš všetky úlohy kategórie, žiadna sa nezopakuje – ani po zatvorení prehliadača.</p>
+        <div id="category-list" class="category-list"></div>
+      </div>
+
+      <!-- Hracia plocha -->
+      <div id="play-view" hidden>
+        <div class="task-head">
+          <div>
+            <p class="task-meta"><span id="task-category"></span> · <span id="task-progress"></span></p>
+            <h2 id="task-title">Úloha</h2>
+            <p id="task-assignment" class="assignment"></p>
+          </div>
+          <button type="button" id="back-btn" class="btn btn-ghost">← Kategórie</button>
+        </div>
+
+        <div class="toolbar" role="toolbar" aria-label="Ovládanie úlohy">
+          <div class="toolbar-group">
+            <button type="button" id="rotate-left-btn" class="btn" disabled title="Otočiť vybranú zápalku doľava (klávesa Q)">↺ Otočiť</button>
+            <button type="button" id="rotate-right-btn" class="btn" disabled title="Otočiť vybranú zápalku doprava (klávesa E)">Otočiť ↻</button>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" id="hint-btn" class="btn">Nápoveda</button>
+            <button type="button" id="solution-btn" class="btn">Riešenie</button>
+            <button type="button" id="reset-btn" class="btn">Reset</button>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" id="record-btn" class="btn btn-record"><span class="rec-dot" aria-hidden="true"></span><span id="record-label">Nahrávať video</span></button>
+            <button type="button" id="next-btn" class="btn btn-primary">Ďalšia úloha →</button>
+          </div>
+        </div>
+
+        <p id="hint-box" class="hint" hidden></p>
+
+        <div class="board-wrap">
+          <svg id="board" class="board" role="application" aria-label="Hracia plocha so zápalkami" aria-describedby="game-status"></svg>
+        </div>
+
+        <p id="game-status" class="status" role="status" aria-live="polite"></p>
+
+        <div id="sensor-box" class="sensor-box" hidden>
+          <p>Na mobile: <strong>nakloň telefón doľava</strong> = riešenie, <strong>dvakrát krátko zatras</strong> = reset.</p>
+          <button type="button" id="sensor-btn" class="btn btn-small" hidden>Povoliť senzory</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Popis hry a návod (optimalizované pre tlač) ===== -->
+    <section id="navod" class="guide" aria-labelledby="guide-heading">
+      <div class="guide-head">
+        <h2 id="guide-heading">Škrt! – popis hry a návod</h2>
+        <button type="button" id="print-btn" class="btn btn-small no-print">Vytlačiť návod</button>
+      </div>
+
+      <h3>O hre</h3>
+      <p><strong>Škrt!</strong> je hra so zápalkovými hlavolamami. Na hracej ploche je zo zápaliek poskladaná rovnica, nerovnica alebo obrazec. Tvojou úlohou je presunúť (alebo odobrať) presne toľko zápaliek, koľko je uvedené v zadaní, aby rovnica začala platiť, resp. aby vznikol požadovaný obrazec. Hru môžeš hrať na počítači myšou aj na mobile alebo tablete prstom.</p>
+
+      <h3>Kategórie úloh</h3>
+      <ul>
+        <li><strong>Numerické rovnice a nerovnice</strong> – číslice 0–9 sú poskladané ako na digitálnych hodinách (7 zápaliek na číslicu), používajú sa znamienka +, −, =, &lt; a &gt;.</li>
+        <li><strong>Rímske číslice</strong> – čísla sú zapísané znakmi I (1), V (5) a X (10). Platí, že menší znak pred väčším sa odčíta (IV = 4, IX = 9), za väčším sa pripočíta (VI = 6, XI = 11).</li>
+        <li><strong>Logické úlohy</strong> – zo zápaliek sú poskladané štvorce alebo trojuholníky. Ich počet treba zmeniť presunutím alebo odobratím zápaliek. Na konci nesmie zostať žiadna zápalka navyše a nesmie vzniknúť väčší útvar.</li>
+      </ul>
+      <p>Každá kategória obsahuje aspoň 5 úloh. Úlohy sa zobrazujú v náhodnom poradí. Hra si pamätá, ktoré úlohy si už hral(a): kým neodohráš všetky úlohy kategórie, žiadna sa nezopakuje, a to ani vtedy, keď hru prerušíš a vrátiš sa k nej neskôr. Potom sa začne nové kolo. Niektoré úlohy majú viac správnych riešení – uznané je každé z nich.</p>
+
+      <h3>Ako hrať</h3>
+      <ol>
+        <li>V časti <a href="#hra">Hra</a> si vyber kategóriu a stlač <em>Hrať</em>.</li>
+        <li>Prečítaj si zadanie nad hracou plochou (napr. „Presuň 1 zápalku tak, aby rovnosť platila“).</li>
+        <li>Zápalku chyť a ťahaj na nové miesto. Keď ju pustíš blízko vhodného miesta, sama sa tam presne usadí.</li>
+        <li>Ak treba zápalku otočiť, klikni alebo ťukni na ňu (vyberie sa, zvýrazní sa) a použi tlačidlá <em>↺ Otočiť</em> / <em>Otočiť ↻</em>. Zápalka sa otočí o 30°. Dvojklik (dvojité ťuknutie) ju otočí o 90°.</li>
+        <li>Dve zápalky sa môžu prekrývať – napríklad znamienko plus vznikne tak, že zvislú zápalku položíš krížom cez vodorovnú (mínus).</li>
+        <li>Pri úlohách typu „odober“ ťahaj zápalky do <em>odkladacieho priestoru</em> pod hracou plochou.</li>
+        <li>Keď je úloha vyriešená správne, hra ti to oznámi. Potom pokračuj tlačidlom <em>Ďalšia úloha</em>.</li>
+      </ol>
+
+      <h3>Tlačidlá</h3>
+      <dl>
+        <dt>Nápoveda</dt><dd>zobrazí radu k aktuálnej úlohe.</dd>
+        <dt>Riešenie</dt><dd>zápalky sa samé presunú do správneho rozloženia.</dd>
+        <dt>Reset</dt><dd>vráti úlohu do pôvodného stavu.</dd>
+        <dt>Nahrávať video</dt><dd>spustí videozáznam hracej plochy. Po stlačení <em>Zastaviť</em> (alebo automaticky po vyriešení úlohy) si video môžeš pozrieť a stiahnuť.</dd>
+        <dt>Ďalšia úloha</dt><dd>vyberie náhodnú, zatiaľ neodohranú úlohu z tej istej kategórie.</dd>
+      </dl>
+
+      <h3>Ovládanie na počítači</h3>
+      <ul>
+        <li>Ťahanie zápalky myšou, klik = výber zápalky, dvojklik = otočenie o 90°.</li>
+        <li>Klávesnica: <kbd>Tab</kbd> vyberie zápalku, šípky ju posúvajú, <kbd>Q</kbd> / <kbd>E</kbd> ju otáčajú.</li>
+      </ul>
+
+      <h3>Pokyny platné len pre mobil a tablet</h3>
+      <ul>
+        <li>Zápalku posúvaj prstom, ťuknutím ju vyberieš, dvojitým ťuknutím otočíš o 90°.</li>
+        <li><strong>Nakloň zariadenie doľava</strong> (držané na výšku) – zobrazí sa riešenie aktuálnej úlohy.</li>
+        <li><strong>Dvakrát krátko zatras</strong> zariadením – aktuálna úloha sa zresetuje.</li>
+        <li>Na iPhone/iPade treba senzory najprv povoliť tlačidlom <em>Povoliť senzory</em> pod hracou plochou.</li>
+        <li>Hru si môžeš nainštalovať ako aplikáciu (PWA) – tlačidlo <em>Nainštalovať</em> alebo voľba prehliadača „Pridať na plochu“. Nainštalovaná hra funguje aj bez internetu.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Škrt! – záverečné zadanie WEBTE1, ZS 2026/2027.</p>
+  </footer>
+
+  <!-- Dialóg: úspech -->
+  <dialog id="success-dialog" class="dialog">
+    <h2>Výborne! 🔥</h2>
+    <p id="success-text">Úloha je vyriešená správne.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn" data-close>Zostať</button>
+      <button type="button" id="success-next-btn" class="btn btn-primary">Ďalšia úloha →</button>
+    </div>
+  </dialog>
+
+  <!-- Dialóg: video -->
+  <dialog id="video-dialog" class="dialog dialog-wide">
+    <h2>Videozáznam riešenia</h2>
+    <video id="video-preview" controls playsinline></video>
+    <div class="dialog-actions">
+      <button type="button" class="btn" data-close>Zavrieť</button>
+      <a id="video-download" class="btn btn-primary" href="#" download="skrt-video.webm">Stiahnuť video</a>
+    </div>
+  </dialog>
+</body>
+</html>
