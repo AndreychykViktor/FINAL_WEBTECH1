@@ -1,5 +1,7 @@
 // Service worker – hra funguje aj offline.
-const CACHE = 'skrt-v1';
+// Stratégia "najprv sieť": keď je server dostupný, vždy sa načíta aktuálna verzia
+// súborov (žiadne staré CSS/JS po úprave); bez siete sa použije uložená kópia.
+const CACHE = 'skrt-v4';
 const APP_SHELL = [
   './',
   'index.html',
@@ -20,7 +22,12 @@ const APP_SHELL = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
+  // cache: 'reload' obíde HTTP cache prehliadača, aby sa neuložili staré súbory
+  event.waitUntil(
+    caches.open(CACHE)
+      .then((cache) => cache.addAll(APP_SHELL.map((url) => new Request(url, { cache: 'reload' }))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (event) => {
@@ -35,28 +42,15 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
 
-  // úlohy: najprv sieť (aby sa prejavili nové úlohy), pri výpadku z cache
-  if (request.url.endsWith('data/tasks.json')) {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
+  event.respondWith(
+    fetch(request, { cache: 'no-cache' })
+      .then((response) => {
+        if (response.ok) {
           const copy = response.clone();
           caches.open(CACHE).then((cache) => cache.put(request, copy));
-          return response;
-        })
-        .catch(() => caches.match(request))
-    );
-    return;
-  }
-
-  // ostatné súbory: najprv cache, potom sieť
-  event.respondWith(
-    caches.match(request, { ignoreSearch: true }).then((cached) => cached || fetch(request).then((response) => {
-      if (response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE).then((cache) => cache.put(request, copy));
-      }
-      return response;
-    }))
+        }
+        return response;
+      })
+      .catch(() => caches.match(request, { ignoreSearch: true }))
   );
 });

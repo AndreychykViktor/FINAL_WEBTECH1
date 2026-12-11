@@ -43,6 +43,7 @@ export class Board {
     this.drag = null;
     this.lastTap = { id: null, time: 0 };
     this.animation = null;
+    document.addEventListener('keydown', (e) => this.keyDown(e));
   }
 
   // ---------- Načítanie úlohy ----------
@@ -86,14 +87,6 @@ export class Board {
     this.svg.replaceChildren();
     this.svg.setAttribute('viewBox', `${x} ${y} ${width} ${height}`);
 
-    const defs = el('defs');
-    const wood = el('linearGradient', { id: 'wood', x1: '0', y1: '0', x2: '0', y2: '1' });
-    wood.append(el('stop', { offset: '0', 'stop-color': '#f7dca4' }), el('stop', { offset: '1', 'stop-color': '#d9a95c' }));
-    const head = el('radialGradient', { id: 'head', cx: '0.35', cy: '0.35', r: '0.7' });
-    head.append(el('stop', { offset: '0', 'stop-color': '#ff7a5c' }), el('stop', { offset: '1', 'stop-color': '#a3201a' }));
-    defs.append(wood, head);
-    this.svg.append(defs);
-
     this.svg.append(el('rect', { class: 'board-bg', x, y, width: this.area.width, height: this.area.height, rx: 0.25 }));
     if (this.task.grid) this.svg.append(this.buildGrid(this.task.grid));
     if (this.tray) {
@@ -125,13 +118,14 @@ export class Board {
     const g = el('g', { class: 'match', tabindex: '0', role: 'button', 'aria-label': `Zápalka ${m.id + 1}` });
     g.append(
       el('rect', { class: 'match-hit', x: -0.5, y: -0.17, width: 1, height: 0.34 }),
+      el('rect', { class: 'match-glow', x: -0.52, y: -0.11, width: 1.04, height: 0.22, rx: 0.11 }),
       el('rect', { class: 'match-stick', x: -0.47, y: -0.045, width: 0.86, height: 0.09, rx: 0.03 }),
+      el('rect', { class: 'match-shine', x: -0.45, y: -0.035, width: 0.82, height: 0.025, rx: 0.012 }),
       el('ellipse', { class: 'match-head', cx: 0.39, cy: 0, rx: 0.09, ry: 0.072 })
     );
     m.node = g;
     this.position(m);
     g.addEventListener('pointerdown', (e) => this.pointerDown(e, m));
-    g.addEventListener('keydown', (e) => this.keyDown(e, m));
     g.addEventListener('focus', () => this.select(m));
     return g;
   }
@@ -267,8 +261,12 @@ export class Board {
     });
   }
 
-  keyDown(e, m) {
-    if (this.locked) return;
+  // klávesnica pracuje s vybranou zápalkou; e.code = fyzická klávesa, takže Q/E fungujú
+  // aj pri slovenskej, ukrajinskej či ruskej klávesnici
+  keyDown(e) {
+    const m = this.selected;
+    if (this.locked || !m || !this.svg.isConnected || this.svg.closest('[hidden]')) return;
+    if (e.target.closest && e.target.closest('input, textarea, select, dialog[open]')) return;
     const moves = { ArrowLeft: [-0.25, 0], ArrowRight: [0.25, 0], ArrowUp: [0, -0.25], ArrowDown: [0, 0.25] };
     if (moves[e.key]) {
       e.preventDefault();
@@ -276,9 +274,9 @@ export class Board {
       m.y += moves[e.key][1];
       this.drop(m);
       this.changed();
-    } else if (e.key === 'q' || e.key === 'Q') {
+    } else if (e.code === 'KeyQ') {
       this.rotateSelected(-ROTATE_STEP);
-    } else if (e.key === 'e' || e.key === 'E') {
+    } else if (e.code === 'KeyE') {
       this.rotateSelected(ROTATE_STEP);
     }
   }

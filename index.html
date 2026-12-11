@@ -85,55 +85,81 @@
     <!-- ===== Popis hry a návod (optimalizované pre tlač) ===== -->
     <section id="navod" class="guide" aria-labelledby="guide-heading">
       <div class="guide-head">
-        <h2 id="guide-heading">Škrt! – popis hry a návod</h2>
-        <button type="button" id="print-btn" class="btn btn-small no-print">Vytlačiť návod</button>
+        <span class="guide-icon" aria-hidden="true"></span>
+        <div class="guide-head-text">
+          <h2 id="guide-heading">Popis hry a návod</h2>
+          <p>Pravidlá, ovládanie na počítači aj pokyny pre mobil.</p>
+        </div>
+        <div class="guide-actions no-print">
+          <button type="button" id="guide-toggle" class="btn btn-primary" aria-expanded="false" aria-controls="guide-body">Zobraziť návod</button>
+          <button type="button" id="print-btn" class="btn">Vytlačiť</button>
+        </div>
       </div>
 
-      <h3>O hre</h3>
-      <p><strong>Škrt!</strong> je hra so zápalkovými hlavolamami. Na hracej ploche je zo zápaliek poskladaná rovnica, nerovnica alebo obrazec. Tvojou úlohou je presunúť (alebo odobrať) presne toľko zápaliek, koľko je uvedené v zadaní, aby rovnica začala platiť, resp. aby vznikol požadovaný obrazec. Hru môžeš hrať na počítači myšou aj na mobile alebo tablete prstom.</p>
+      <div id="guide-body" class="guide-body" hidden>
+        <article class="guide-card guide-card-wide">
+          <h3><span class="card-badge" aria-hidden="true"></span>O hre</h3>
+          <p><strong>Škrt!</strong> je hra so zápalkovými hlavolamami. Na hracej ploche je zo zápaliek poskladaná rovnica, nerovnica alebo obrazec. Tvojou úlohou je presunúť (alebo odobrať) presne toľko zápaliek, koľko je uvedené v zadaní, aby rovnica začala platiť, resp. aby vznikol požadovaný obrazec. Hru môžeš hrať na počítači myšou aj na mobile alebo tablete prstom.</p>
+        </article>
 
-      <h3>Kategórie úloh</h3>
-      <ul>
-        <li><strong>Numerické rovnice a nerovnice</strong> – číslice 0–9 sú poskladané ako na digitálnych hodinách (7 zápaliek na číslicu), používajú sa znamienka +, −, =, &lt; a &gt;.</li>
-        <li><strong>Rímske číslice</strong> – čísla sú zapísané znakmi I (1), V (5) a X (10). Platí, že menší znak pred väčším sa odčíta (IV = 4, IX = 9), za väčším sa pripočíta (VI = 6, XI = 11).</li>
-        <li><strong>Logické úlohy</strong> – zo zápaliek sú poskladané štvorce alebo trojuholníky. Ich počet treba zmeniť presunutím alebo odobratím zápaliek. Na konci nesmie zostať žiadna zápalka navyše a nesmie vzniknúť väčší útvar.</li>
-      </ul>
-      <p>Každá kategória obsahuje aspoň 5 úloh. Úlohy sa zobrazujú v náhodnom poradí. Hra si pamätá, ktoré úlohy si už hral(a): kým neodohráš všetky úlohy kategórie, žiadna sa nezopakuje, a to ani vtedy, keď hru prerušíš a vrátiš sa k nej neskôr. Potom sa začne nové kolo. Niektoré úlohy majú viac správnych riešení – uznané je každé z nich.</p>
+        <article class="guide-card">
+          <h3><span class="card-badge" aria-hidden="true"></span>Kategórie úloh</h3>
+          <ul>
+            <li><strong>Numerické rovnice a nerovnice</strong> – číslice 0–9 sú poskladané ako na digitálnych hodinách (7 zápaliek na číslicu), používajú sa znamienka +, −, =, &lt; a &gt;.</li>
+            <li><strong>Rímske číslice</strong> – znaky I (1), V (5) a X (10). Menší znak pred väčším sa odčíta (IV = 4, IX = 9), za väčším sa pripočíta (VI = 6, XI = 11).</li>
+            <li><strong>Logické úlohy</strong> – štvorce a trojuholníky. Na konci nesmie zostať žiadna zápalka navyše a nesmie vzniknúť väčší útvar.</li>
+          </ul>
+        </article>
 
-      <h3>Ako hrať</h3>
-      <ol>
-        <li>V časti <a href="#hra">Hra</a> si vyber kategóriu a stlač <em>Hrať</em>.</li>
-        <li>Prečítaj si zadanie nad hracou plochou (napr. „Presuň 1 zápalku tak, aby rovnosť platila“).</li>
-        <li>Zápalku chyť a ťahaj na nové miesto. Keď ju pustíš blízko vhodného miesta, sama sa tam presne usadí.</li>
-        <li>Ak treba zápalku otočiť, klikni alebo ťukni na ňu (vyberie sa, zvýrazní sa) a použi tlačidlá <em>↺ Otočiť</em> / <em>Otočiť ↻</em>. Zápalka sa otočí o 30°. Dvojklik (dvojité ťuknutie) ju otočí o 90°.</li>
-        <li>Dve zápalky sa môžu prekrývať – napríklad znamienko plus vznikne tak, že zvislú zápalku položíš krížom cez vodorovnú (mínus).</li>
-        <li>Pri úlohách typu „odober“ ťahaj zápalky do <em>odkladacieho priestoru</em> pod hracou plochou.</li>
-        <li>Keď je úloha vyriešená správne, hra ti to oznámi. Potom pokračuj tlačidlom <em>Ďalšia úloha</em>.</li>
-      </ol>
+        <article class="guide-card">
+          <h3><span class="card-badge" aria-hidden="true"></span>Poradie úloh</h3>
+          <p>Každá kategória obsahuje aspoň 5 úloh a zobrazujú sa v náhodnom poradí. Hra si pamätá, ktoré úlohy si už hral(a): kým neodohráš všetky úlohy kategórie, žiadna sa nezopakuje, ani keď hru prerušíš a vrátiš sa k nej neskôr. Potom sa začne nové kolo.</p>
+          <p>Niektoré úlohy majú viac správnych riešení – uznané je každé z nich.</p>
+        </article>
 
-      <h3>Tlačidlá</h3>
-      <dl>
-        <dt>Nápoveda</dt><dd>zobrazí radu k aktuálnej úlohe.</dd>
-        <dt>Riešenie</dt><dd>zápalky sa samé presunú do správneho rozloženia.</dd>
-        <dt>Reset</dt><dd>vráti úlohu do pôvodného stavu.</dd>
-        <dt>Nahrávať video</dt><dd>spustí videozáznam hracej plochy. Po stlačení <em>Zastaviť</em> (alebo automaticky po vyriešení úlohy) si video môžeš pozrieť a stiahnuť.</dd>
-        <dt>Ďalšia úloha</dt><dd>vyberie náhodnú, zatiaľ neodohranú úlohu z tej istej kategórie.</dd>
-      </dl>
+        <article class="guide-card guide-card-wide">
+          <h3><span class="card-badge" aria-hidden="true"></span>Ako hrať</h3>
+          <ol class="steps">
+            <li>V časti <a href="#hra">Hra</a> si vyber kategóriu a stlač <em>Hrať</em>.</li>
+            <li>Prečítaj si zadanie nad hracou plochou (napr. „Presuň 1 zápalku tak, aby rovnosť platila“).</li>
+            <li>Zápalku chyť a ťahaj na nové miesto. Keď ju pustíš blízko vhodného miesta, sama sa tam presne usadí.</li>
+            <li>Ak treba zápalku otočiť, klikni alebo ťukni na ňu (zvýrazní sa) a použi tlačidlá <em>↺ Otočiť</em> / <em>Otočiť ↻</em> (o 30°). Dvojklik (dvojité ťuknutie) ju otočí o 90°.</li>
+            <li>Dve zápalky sa môžu prekrývať – znamienko plus vznikne tak, že zvislú zápalku položíš krížom cez vodorovnú.</li>
+            <li>Pri úlohách typu „odober“ ťahaj zápalky do <em>odkladacieho priestoru</em> pod hracou plochou.</li>
+            <li>Keď je úloha vyriešená správne, hra ti to oznámi. Pokračuj tlačidlom <em>Ďalšia úloha</em>.</li>
+          </ol>
+        </article>
 
-      <h3>Ovládanie na počítači</h3>
-      <ul>
-        <li>Ťahanie zápalky myšou, klik = výber zápalky, dvojklik = otočenie o 90°.</li>
-        <li>Klávesnica: <kbd>Tab</kbd> vyberie zápalku, šípky ju posúvajú, <kbd>Q</kbd> / <kbd>E</kbd> ju otáčajú.</li>
-      </ul>
+        <article class="guide-card guide-card-third">
+          <h3><span class="card-badge" aria-hidden="true"></span>Tlačidlá</h3>
+          <dl>
+            <dt>Nápoveda</dt><dd>zobrazí radu k aktuálnej úlohe.</dd>
+            <dt>Riešenie</dt><dd>zápalky sa samé presunú do správneho rozloženia.</dd>
+            <dt>Reset</dt><dd>vráti úlohu do pôvodného stavu.</dd>
+            <dt>Nahrávať video</dt><dd>nahrá hraciu plochu; po zastavení (alebo po vyriešení) si video pozrieš a stiahneš.</dd>
+            <dt>Ďalšia úloha</dt><dd>náhodná, zatiaľ neodohraná úloha z tej istej kategórie.</dd>
+          </dl>
+        </article>
 
-      <h3>Pokyny platné len pre mobil a tablet</h3>
-      <ul>
-        <li>Zápalku posúvaj prstom, ťuknutím ju vyberieš, dvojitým ťuknutím otočíš o 90°.</li>
-        <li><strong>Nakloň zariadenie doľava</strong> (držané na výšku) – zobrazí sa riešenie aktuálnej úlohy.</li>
-        <li><strong>Dvakrát krátko zatras</strong> zariadením – aktuálna úloha sa zresetuje.</li>
-        <li>Na iPhone/iPade treba senzory najprv povoliť tlačidlom <em>Povoliť senzory</em> pod hracou plochou.</li>
-        <li>Hru si môžeš nainštalovať ako aplikáciu (PWA) – tlačidlo <em>Nainštalovať</em> alebo voľba prehliadača „Pridať na plochu“. Nainštalovaná hra funguje aj bez internetu.</li>
-      </ul>
+        <article class="guide-card guide-card-third">
+          <h3><span class="card-badge" aria-hidden="true"></span>Ovládanie na počítači</h3>
+          <ul>
+            <li>Ťahanie zápalky myšou, klik = výber zápalky, dvojklik = otočenie o 90°.</li>
+            <li>Klávesnica: <kbd>Tab</kbd> vyberie zápalku, šípky ju posúvajú, <kbd>Q</kbd> / <kbd>E</kbd> ju otáčajú.</li>
+          </ul>
+        </article>
+
+        <article class="guide-card guide-card-third guide-card-mobile">
+          <h3><span class="card-badge" aria-hidden="true"></span>Len pre mobil a tablet</h3>
+          <ul>
+            <li>Zápalku posúvaj prstom, ťuknutím ju vyberieš, dvojitým ťuknutím otočíš o 90°.</li>
+            <li><strong>Nakloň zariadenie doľava</strong> (držané na výšku) – zobrazí sa riešenie aktuálnej úlohy.</li>
+            <li><strong>Dvakrát krátko zatras</strong> zariadením – aktuálna úloha sa zresetuje.</li>
+            <li>Na iPhone/iPade treba senzory najprv povoliť tlačidlom <em>Povoliť senzory</em> pod hracou plochou.</li>
+            <li>Hru si môžeš nainštalovať ako aplikáciu (tlačidlo <em>Nainštalovať</em> alebo „Pridať na plochu“). Nainštalovaná hra funguje aj bez internetu.</li>
+          </ul>
+        </article>
+      </div>
     </section>
   </main>
 
@@ -143,7 +169,7 @@
 
   <!-- Dialóg: úspech -->
   <dialog id="success-dialog" class="dialog">
-    <h2>Výborne! 🔥</h2>
+    <h2>Výborne!</h2>
     <p id="success-text">Úloha je vyriešená správne.</p>
     <div class="dialog-actions">
       <button type="button" class="btn" data-close>Zostať</button>

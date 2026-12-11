@@ -37,7 +37,9 @@ const ui = {
   videoPreview: $('video-preview'),
   videoDownload: $('video-download'),
   install: $('install-btn'),
-  print: $('print-btn')
+  print: $('print-btn'),
+  guideToggle: $('guide-toggle'),
+  guideBody: $('guide-body')
 };
 
 const DEFAULT_STATUS = 'Ťahaj zápalky myšou alebo prstom. Ťuknutím zápalku vyberieš a môžeš ju otočiť.';
@@ -95,7 +97,8 @@ function createCategoryCard(category) {
   const ids = tasksOf(category.id).map((t) => t.id);
   const played = playedIds(category.id, ids).length;
   const card = document.createElement('article');
-  card.className = 'category-card';
+  card.className = `category-card category-${category.id}`;
+  const preview = createPreview(tasksOf(category.id)[0]);
   const title = document.createElement('h3');
   title.textContent = category.name;
   const desc = document.createElement('p');
@@ -112,8 +115,43 @@ function createCategoryCard(category) {
   button.className = 'btn btn-primary';
   button.textContent = 'Hrať';
   button.addEventListener('click', () => startCategory(category.id));
-  card.append(title, desc, bar, info, button);
+  card.append(preview, title, desc, bar, info, button);
   return card;
+}
+
+// Malý náhľad zápaliek z prvej úlohy kategórie (dekorácia karty)
+function createPreview(task) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  // výrez podľa zápaliek (nie celej plochy), aby bol náhľad dosť veľký
+  const xs = task.matches.map((m) => m[0]);
+  const ys = task.matches.map((m) => m[1]);
+  const minX = Math.min(...xs) - 0.7;
+  const minY = Math.min(...ys) - 0.7;
+  svg.setAttribute('viewBox', `${minX} ${minY} ${Math.max(...xs) + 0.7 - minX} ${Math.max(...ys) + 0.7 - minY}`);
+  svg.setAttribute('class', 'category-preview');
+  svg.setAttribute('aria-hidden', 'true');
+  task.matches.forEach(([x, y, a]) => {
+    const g = document.createElementNS(ns, 'g');
+    g.setAttribute('transform', `translate(${x} ${y}) rotate(${a})`);
+    const stick = document.createElementNS(ns, 'rect');
+    Object.entries({ x: -0.47, y: -0.045, width: 0.86, height: 0.09, rx: 0.03, class: 'preview-stick' })
+      .forEach(([k, v]) => stick.setAttribute(k, v));
+    const head = document.createElementNS(ns, 'ellipse');
+    Object.entries({ cx: 0.39, cy: 0, rx: 0.09, ry: 0.072, class: 'preview-head' })
+      .forEach(([k, v]) => head.setAttribute(k, v));
+    g.append(stick, head);
+    svg.append(g);
+  });
+  return svg;
+}
+
+// ---------- Popis a návod (zbaliteľný) ----------
+
+function setGuideOpen(open) {
+  ui.guideBody.hidden = !open;
+  ui.guideToggle.setAttribute('aria-expanded', String(open));
+  ui.guideToggle.textContent = open ? 'Skryť návod' : 'Zobraziť návod';
 }
 
 // ---------- Hra ----------
@@ -224,7 +262,7 @@ async function stopRecording() {
 
 function initPwa() {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(() => {
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {
       // bez service workera hra funguje, len nie offline
     });
   }
@@ -259,6 +297,12 @@ function bindEvents() {
     nextTask();
   });
   ui.print.addEventListener('click', () => window.print());
+  ui.guideToggle.addEventListener('click', () => setGuideOpen(ui.guideBody.hidden));
+  // odkaz v menu návod rovno otvorí
+  document.querySelectorAll('a[href="#navod"]').forEach((link) =>
+    link.addEventListener('click', () => setGuideOpen(true))
+  );
+  if (location.hash === '#navod') setGuideOpen(true);
   document.querySelectorAll('dialog [data-close]').forEach((btn) =>
     btn.addEventListener('click', () => btn.closest('dialog').close())
   );
