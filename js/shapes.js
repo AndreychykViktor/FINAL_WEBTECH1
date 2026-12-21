@@ -9,6 +9,13 @@ export const HEAD = { cx: 0.39, cy: 0, rx: 0.09, ry: 0.072 };
 export const GRID_DOT_RADIUS = 0.05;
 export const BOARD_RADIUS = 0.25;      // zaoblenie rohov hracej plochy a odkladacieho priestoru
 
+// Poloha zápalky = { x, y, a }: stred zápalky a uhol v stupňoch.
+// V JSON-e je kvôli stručnosti zapísaná ako trojica [x, y, a]. Prevedie sa raz pri načítaní
+// a v ďalšom kóde sa pracuje už len s objektmi (žiadne s[0], s[1], s[2]).
+export function toPlace([x, y, a]) {
+  return { x, y, a };
+}
+
 // SVG element s atribútmi
 export function svgEl(name, attrs = {}) {
   const node = document.createElementNS(SVG_NS, name);

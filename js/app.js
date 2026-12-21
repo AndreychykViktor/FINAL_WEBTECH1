@@ -5,7 +5,7 @@ import { Board, ROTATE_STEP } from './board.js';
 import { nextTaskId, currentTaskId, finishTask, playedIds, roundOf, solvedCount, markSolved } from './progress.js';
 import { initSensors } from './sensors.js';
 import { Recorder, recordingSupported } from './recorder.js';
-import { svgEl, matchShape } from './shapes.js';
+import { svgEl, matchShape, toPlace } from './shapes.js';
 
 const TASKS_URL = 'data/tasks.json';
 const RECORD_AUTO_STOP_MS = 1500;   // po vyriešení sa nahrávanie ešte chvíľu nechá bežať
@@ -132,8 +132,9 @@ function createCategoryCard(category) {
 function createPreview(task) {
   const svg = svgEl('svg');
   // výrez podľa zápaliek (nie celej plochy), aby bol náhľad dosť veľký
-  const xs = task.matches.map((m) => m[0]);
-  const ys = task.matches.map((m) => m[1]);
+  const places = task.matches.map(toPlace);
+  const xs = places.map((p) => p.x);
+  const ys = places.map((p) => p.y);
   const minX = Math.min(...xs) - PREVIEW_PADDING;
   const minY = Math.min(...ys) - PREVIEW_PADDING;
   const width = Math.max(...xs) + PREVIEW_PADDING - minX;
@@ -141,7 +142,7 @@ function createPreview(task) {
   svg.setAttribute('viewBox', `${minX} ${minY} ${width} ${height}`);
   svg.setAttribute('class', 'category-preview');
   svg.setAttribute('aria-hidden', 'true');
-  task.matches.forEach(([x, y, a]) => {
+  places.forEach(({ x, y, a }) => {
     const g = svgEl('g', { transform: `translate(${x} ${y}) rotate(${a})` });
     g.append(...matchShape('preview-stick', 'preview-head'));
     svg.append(g);

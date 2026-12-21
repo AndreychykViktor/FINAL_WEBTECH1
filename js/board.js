@@ -1,7 +1,7 @@
 // Hracia plocha: vykreslenie zápaliek v SVG, drag & drop (myš aj dotyk cez Pointer Events),
 // otáčanie, prichytávanie k pozíciám a kontrola riešenia.
 
-import { svgEl as el, matchShape, gridPoints, GRID_DOT_RADIUS, BOARD_RADIUS } from './shapes.js';
+import { svgEl as el, matchShape, gridPoints, toPlace, GRID_DOT_RADIUS, BOARD_RADIUS } from './shapes.js';
 
 export const ROTATE_STEP = 30;   // krok otočenia v stupňoch (tlačidlá aj Q/E)
 const SNAP_DISTANCE = 0.45;      // do akej vzdialenosti sa zápalka prichytí k pozícii
@@ -41,8 +41,9 @@ function keepHeadDirection(current, target) {
   return target + Math.round((current - target) / 180) * 180;
 }
 
-function samePlace(match, [x, y, a]) {
-  return distance(match, { x, y }) < POS_TOLERANCE && angleDiff(match.a, a) < ANGLE_TOLERANCE;
+// zápalka leží na danej polohe (s toleranciou)
+function samePlace(match, place) {
+  return distance(match, place) < POS_TOLERANCE && angleDiff(match.a, place.a) < ANGLE_TOLERANCE;
 }
 
 export class Board {
@@ -75,12 +76,15 @@ export class Board {
       width: b.width,
       height: b.height + (this.tray ? TRAY_GAP + TRAY_HEIGHT : 0)
     };
-    // pozície, ku ktorým sa zápalka prichytáva = všetky pozície zo zadania a z riešení
+    // JSON trojice [x, y, a] -> polohy { x, y, a }
+    this.start = task.matches.map(toPlace);
+    this.solutions = task.solutions.map((s) => ({ label: s.label, places: s.matches.map(toPlace) }));
+    // polohy, ku ktorým sa zápalka prichytáva = všetky polohy zo zadania a z riešení
     const seen = new Set();
-    this.slots = [task.matches, ...task.solutions.map((s) => s.matches)].flat().filter(([x, y, a]) => {
-      const k = `${x},${y},${a}`;
-      if (seen.has(k)) return false;
-      seen.add(k);
+    this.slots = [this.start, ...this.solutions.map((s) => s.places)].flat().filter((p) => {
+      const key = `${p.x},${p.y},${p.a}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
       return true;
     });
     this.reset();
@@ -89,7 +93,7 @@ export class Board {
   reset() {
     this.stopAnimation();
     this.locked = false;
-    this.matches = this.task.matches.map(([x, y, a], i) => ({ id: i, x, y, a, inTray: false }));
+    this.matches = this.start.map((place, i) => ({ id: i, ...place, inTray: false }));
     this.select(null);
     this.build();
   }
@@ -158,7 +162,10 @@ export class Board {
     m.a = (m.a + step + 360) % 360;
     // po otočení sa skúsi prichytiť k pozícii s rovnakým stredom
     const slot = this.findSlot(m, ROTATE_SNAP_DISTANCE, ROTATE_SNAP_ANGLE);
-    if (slot) [m.x, m.y] = slot;
+    if (slot) {
+      m.x = slot.x;
+      m.y = slot.y;
+    }
     this.position(m);
     this.changed();
   }
@@ -235,7 +242,7 @@ export class Board {
     m.inTray = false;
     m.y = Math.min(m.y, this.area.y + this.area.height - BOTTOM_MARGIN);
     const slot = this.findSlot(m, SNAP_DISTANCE, SNAP_ANGLE);
-    if (slot) [m.x, m.y, m.a] = slot;
+    if (slot) Object.assign(m, slot);
     this.position(m);
     if (this.tray) this.arrangeTray();
   }
@@ -245,8 +252,8 @@ export class Board {
     let best = null;
     let bestScore = Infinity;
     this.slots.forEach((s) => {
-      const dist = distance(m, { x: s[0], y: s[1] });
-      const ang = angleDiff(m.a, s[2]);
+      const dist = distance(m, s);
+      const ang = angleDiff(m.a, s.a);
       if (dist > maxDist || ang > maxAngle) return;
       const taken = this.matches.some((o) => o !== m && !o.inTray && samePlace(o, s));
       const score = dist + ang / 90 + (taken ? 10 : 0);
@@ -256,17 +263,17 @@ export class Board {
       }
     });
     if (!best) return null;
-    return [best[0], best[1], keepHeadDirection(m.a, best[2])];
+    return { ...best, a: keepHeadDirection(m.a, best.a) };
   }
 
-  // i-te miesto v odkladacom priestore ako [x, y, uhol]
+  // poloha i-tej zápalky v odkladacom priestore
   traySlot(i) {
-    return [this.tray.x + TRAY_SLOT.x + i * TRAY_SLOT.spacing, this.tray.y + TRAY_SLOT.y, TRAY_SLOT.angle];
+    return { x: this.tray.x + TRAY_SLOT.x + i * TRAY_SLOT.spacing, y: this.tray.y + TRAY_SLOT.y, a: TRAY_SLOT.angle };
   }
 
   arrangeTray() {
     this.matches.filter((m) => m.inTray).forEach((m, i) => {
-      [m.x, m.y, m.a] = this.traySlot(i);
+      Object.assign(m, this.traySlot(i));
       this.position(m);
     });
   }
@@ -300,10 +307,10 @@ export class Board {
   // vráti index splneného riešenia alebo -1
   solvedIndex() {
     const placed = this.matches.filter((m) => !m.inTray);
-    return this.task.solutions.findIndex((sol) => {
-      if (sol.matches.length !== placed.length) return false;
+    return this.solutions.findIndex((sol) => {
+      if (sol.places.length !== placed.length) return false;
       const used = new Set();
-      return sol.matches.every((s) => {
+      return sol.places.every((s) => {
         const hit = placed.find((m) => !used.has(m) && samePlace(m, s));
         if (hit) used.add(hit);
         return Boolean(hit);
@@ -318,9 +325,9 @@ export class Board {
     this.select(null);
     this.locked = true;
     // riešenie, ktoré je najbližšie k aktuálnemu stavu
-    const score = (sol) => sol.matches.filter((s) => this.matches.some((m) => !m.inTray && samePlace(m, s))).length;
-    const sol = this.task.solutions.reduce((a, b) => (score(b) > score(a) ? b : a));
-    const free = sol.matches.slice();
+    const score = (sol) => sol.places.filter((s) => this.matches.some((m) => !m.inTray && samePlace(m, s))).length;
+    const sol = this.solutions.reduce((a, b) => (score(b) > score(a) ? b : a));
+    const free = sol.places.slice();
     const targets = new Map();
     this.matches.forEach((m) => {
       const i = m.inTray ? -1 : free.findIndex((s) => samePlace(m, s));
@@ -331,7 +338,7 @@ export class Board {
         targets.set(m, null);         // zápalka navyše ide do odkladacieho priestoru
         return;
       }
-      free.sort((a, b) => distance(m, { x: a[0], y: a[1] }) - distance(m, { x: b[0], y: b[1] }));
+      free.sort((a, b) => distance(m, a) - distance(m, b));
       targets.set(m, free.shift());
     });
 
@@ -342,7 +349,7 @@ export class Board {
         t = this.traySlot(trayIndex);
         trayIndex += 1;
       }
-      return { m, from: { x: m.x, y: m.y, a: m.a }, to: { x: t[0], y: t[1], a: keepHeadDirection(m.a, t[2]) }, tray: targets.get(m) === null };
+      return { m, from: { x: m.x, y: m.y, a: m.a }, to: { ...t, a: keepHeadDirection(m.a, t.a) }, tray: targets.get(m) === null };
     });
 
     const duration = SOLUTION_ANIMATION_MS;
