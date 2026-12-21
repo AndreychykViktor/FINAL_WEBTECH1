@@ -10,7 +10,10 @@ const ROTATE_SNAP_DISTANCE = 0.3; // po otočení sa prichytí len k pozícii s 
 const ROTATE_SNAP_ANGLE = 1;     // ... a presne s novým uhlom
 const DRAG_THRESHOLD = 0.08;     // menší pohyb = ťuknutie, nie ťahanie
 const DOUBLE_TAP_MS = 350;
-const KEY_STEP = 0.25;           // posun šípkami
+// šípky presúvajú zápalku z miesta na miesto (voľný posun by sa aj tak prichytil späť)
+const KEY_DIRECTIONS = { ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 }, ArrowUp: { x: 0, y: -1 }, ArrowDown: { x: 0, y: 1 } };
+const KEY_MIN_STEP = 0.05;       // bližšia poloha sa nepočíta ako posun
+const KEY_SIDE_WEIGHT = 2;       // odchýlka do strany sa trestá viac ako vzdialenosť v smere šípky
 const EDGE_MARGIN = 0.2;         // ťahaná zápalka nevyjde z plochy
 const BOTTOM_MARGIN = 0.3;       // položená zápalka zostane nad spodným okrajom plochy
 const TRAY_GAP = 0.2;            // medzera medzi plochou a odkladacím priestorom
@@ -284,18 +287,47 @@ export class Board {
     const m = this.selected;
     if (this.locked || !m || !this.svg.isConnected || this.svg.closest('[hidden]')) return;
     if (e.target.closest && e.target.closest('input, textarea, select, dialog[open]')) return;
-    const moves = { ArrowLeft: [-KEY_STEP, 0], ArrowRight: [KEY_STEP, 0], ArrowUp: [0, -KEY_STEP], ArrowDown: [0, KEY_STEP] };
-    if (moves[e.key]) {
+    const direction = KEY_DIRECTIONS[e.key];
+    if (direction) {
       e.preventDefault();
-      m.x += moves[e.key][0];
-      m.y += moves[e.key][1];
-      this.drop(m);
-      this.changed();
+      if (this.keyMove(m, direction)) this.changed();
     } else if (e.code === 'KeyQ') {
       this.rotateSelected(-ROTATE_STEP);
     } else if (e.code === 'KeyE') {
       this.rotateSelected(ROTATE_STEP);
     }
+  }
+
+  // Presunie zápalku na najbližšiu voľnú polohu v smere šípky (v kuželi ±45°), zápalka
+  // sa natočí podľa tej polohy. Pri úlohách "odober" ju šípka dole, keď už pod ňou nie je
+  // žiadne miesto, odloží do odkladacieho priestoru. Vráti true, ak sa zápalka pohla.
+  keyMove(m, direction) {
+    let best = null;
+    let bestScore = Infinity;
+    this.slots.forEach((s) => {
+      const dx = s.x - m.x;
+      const dy = s.y - m.y;
+      const along = dx * direction.x + dy * direction.y;           // vzdialenosť v smere šípky
+      const side = Math.abs(dx * direction.y - dy * direction.x);  // odchýlka do strany
+      if (along < KEY_MIN_STEP || side > along) return;
+      if (this.matches.some((o) => o !== m && !o.inTray && samePlace(o, s))) return;
+      const score = along + KEY_SIDE_WEIGHT * side;
+      if (score < bestScore) {
+        bestScore = score;
+        best = s;
+      }
+    });
+
+    if (best) {
+      Object.assign(m, { x: best.x, y: best.y, a: keepHeadDirection(m.a, best.a), inTray: false });
+      this.position(m);
+    } else if (this.tray && direction.y > 0 && !m.inTray) {
+      m.inTray = true;
+    } else {
+      return false;
+    }
+    if (this.tray) this.arrangeTray();
+    return true;
   }
 
   changed() {
