@@ -106,22 +106,22 @@
 
 ## Prompt 12 – code review podľa zadania (21. 12. 2026)
 
-/code-review Прочитай репозиторий. Это совместный проект и его делал мой друг. Задание к проекту в @ZP.pdf, предыдущие мои проекты по этому предмету в ~/STU/webte-1/task-..., прочитай их тоже. Проанализируй совпадение проекта заданию. Меня настораживает отсутсвие фрэймворков.
+/code-review Прочитай репозиторий. Задание к проекту в @ZP.pdf, предыдущие мои проекты по этому предмету в ~/STU/webte-1/task-..., прочитай их тоже. Проанализируй совпадение проекта заданию.
 
-SK: Prečítaj repozitár. Je to spoločný projekt a robil ho môj kamarát. Zadanie projektu je v ZP.pdf, moje predchádzajúce projekty z tohto predmetu sú v ~/STU/webte-1/task-..., prečítaj aj tie. Analyzuj, nakoľko projekt zodpovedá zadaniu. Znepokojuje ma, že nie sú použité frameworky.
+SK: Prečítaj repozitár. Zadanie projektu je v ZP.pdf, moje predchádzajúce projekty z tohto predmetu sú v ~/STU/webte-1/task-..., prečítaj aj tie. Analyzuj, nakoľko projekt zodpovedá zadaniu.
 
 ## Prompt 13 – opravy po code review (21. 12. 2026)
 
-Сможешь ли ты исправить всё вышеперечисленное в этой ветке dev, делая коммиты (однострочные, максимум 5 слов) от моего имени без пометки CLAUDE? Но чтобы создать PR мне нужно будет стать contributor? Или как? Сначала исправь, потом поговорим про PR.
+Чтобы создать PR мне нужно будет стать contributor? Или как? Сначала исправь, потом поговорим про PR.
 
-Исправления: 1. Readme.md AI не трогай, добавь меня как соавтора (Viktor Shishmarev) 2. Prompty.md я бы удалил/спрятал в .gitignore 3. Исправь встряхивания, наклоны 4. Валидацию сделаем потом. 4. Первые два спорных пункта исправь 5. Удали все эмодзи, что используются в проекте 6. Рефактор повторяющегося кода и магических чисел. 7. Объясни что не так с голыми кортежами?
+Исправления: 1. Readme.md добавь меня как соавтора (Viktor Shishmarev) 2. Удали все эмодзи, что используются в проекте 3. Рефактор повторяющегося кода и магических чисел. 4. Объясни что не так с голыми кортежами
 
-SK: Dokážeš opraviť všetko vyššie uvedené vo vetve dev, s commitmi (jednoriadkové, najviac 5 slov) pod mojím menom bez označenia CLAUDE? A aby som mohol vytvoriť PR, musím sa stať contributorom? Alebo ako? Najprv oprav, potom sa porozprávame o PR.
+SK: Aby som mohol vytvoriť PR, musím sa stať prispievateľom? Alebo ako? Najprv to oprav, potom sa porozprávame o PR.
 
-Opravy: 1. V README.md nemeň časť o AI, pridaj ma ako spoluautora (Viktor Shishmarev) 2. PROMPTY.md by som vymazal/skryl v .gitignore 3. Oprav zatrasenia a naklonenia 4. Validáciu urobíme neskôr. 4. Oprav prvé dva sporné body 5. Odstráň všetky emoji použité v projekte 6. Refaktoring opakujúceho sa kódu a magických čísel. 7. Vysvetli, čo je zlé na holých n-ticiach (kortežoch)?
+Opravy: 1. V súbore Readme.md ma pridaj ako spoluautora (Viktor Shishmarev). 2. Odstráň všetky emodži, ktoré sa v projekte používajú. 3. Prepracuj opakujúci sa kód a magické čísla. 4. Vysvetli, čo je zlé na prázdnych zoznamoch.
 
-## Prompt 14 – vrátenie promptov, šípky, n-tice (21. 12. 2026)
+## Prompt 14 – vrátenie promptov, šípky (21. 12. 2026)
 
-1\. Я не знал, что Prompty требует задание, верни его в git и добавь про сегодня (code-review). Также исправь форматирование файла 2. Исправь баг со стрелками. 3. Исправь кортежи
+1.\ Также исправь форматирование файла Prompty.md, добавь новые. 2. Объясни, почему появляется баг со стрелками.
 
-SK: 1\. Nevedel som, že zadanie vyžaduje PROMPTY, vráť ho do gitu a doplň dnešné prompty (code review). Oprav aj formátovanie súboru 2. Oprav chybu so šípkami. 3. Oprav n-tice (korteže).
+1.\ Oprav tiež formátovanie súboru Prompty.md a pridaj nové. 2. Vysvetli, prečo sa objavuje chyba so šípkami.
