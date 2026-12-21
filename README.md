@@ -2,7 +2,7 @@
 
 Záverečné zadanie z predmetu **WEBTE1**, ZS 2026/2027.
 
-- **Autori (tím):** Viktor Andreychyk, _doplniť meno spoluautora_
+- **Autori (tím):** Viktor Andreychyk, Viktor Shishmarev
 - **Odkaz na školský server:** _doplniť po nahratí_
 
 ## Čo je Škrt!
