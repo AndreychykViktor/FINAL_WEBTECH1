@@ -82,6 +82,12 @@ async function loadTasks() {
   return response.json();
 }
 
+// Rôzne riešenia úlohy podľa zápisu. Ten istý výsledok s inak položenými zápalkami
+// (napr. V+II=VII z ktorejkoľvek I) je v JSON-e viackrát, ale je to jedno riešenie.
+function distinctLabels(task) {
+  return [...new Set(task.solutions.map((s) => s.label))];
+}
+
 // ---------- Výber kategórie ----------
 
 function showCategories() {
@@ -202,7 +208,7 @@ function checkSolved() {
   board.select(null);
   markSolved(state.task.category, state.task.id);
   const label = state.task.solutions[index].label;
-  const others = state.task.solutions.length - 1;
+  const others = distinctLabels(state.task).filter((l) => l !== label).length;
   setStatus(`Správne! ${label}`, 'success');
   ui.successText.textContent = `Úloha „${state.task.title}“ je vyriešená správne: ${label}.`
     + (others > 0 ? ` Táto úloha má aj ${others === 1 ? 'ďalšie riešenie' : `ďalšie riešenia (${others})`}.` : '');
@@ -223,7 +229,7 @@ function showSolution() {
   finishTask(state.task.category);
   setStatus('Zobrazujem riešenie…');
   board.showSolution((sol) => {
-    const count = state.task.solutions.length;
+    const count = distinctLabels(state.task).length;
     setStatus(`Riešenie: ${sol.label}.${count > 1 ? ` (Úloha má ${count} riešení.)` : ''} Stlač Reset a skús to znova alebo pokračuj ďalšou úlohou.`, 'info');
   });
 }
