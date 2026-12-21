@@ -2,7 +2,7 @@
 // nápoveda, riešenie, reset, videozáznam, senzory a registrácia PWA.
 
 import { Board } from './board.js';
-import { nextTaskId, playedIds, roundOf, solvedCount, markSolved } from './progress.js';
+import { nextTaskId, currentTaskId, finishTask, playedIds, roundOf, solvedCount, markSolved } from './progress.js';
 import { initSensors } from './sensors.js';
 import { Recorder, recordingSupported } from './recorder.js';
 
@@ -113,7 +113,7 @@ function createCategoryCard(category) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'btn btn-primary';
-  button.textContent = 'Hrať';
+  button.textContent = currentTaskId(category.id, ids) ? 'Pokračovať' : 'Hrať';
   button.addEventListener('click', () => startCategory(category.id));
   card.append(preview, title, desc, bar, info, button);
   return card;
@@ -160,15 +160,22 @@ function startCategory(categoryId) {
   state.category = categoryId;
   ui.categoryView.hidden = true;
   ui.playView.hidden = false;
-  nextTask();
+  playTask();
   $('hra').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-function nextTask() {
+// zobrazí rozohranú úlohu kategórie, inak náhodnú neodohranú
+function playTask() {
   if (recorder.active) stopRecording();
   const tasks = tasksOf(state.category);
   const id = nextTaskId(state.category, tasks.map((t) => t.id));
   showTask(tasks.find((t) => t.id === id));
+}
+
+// aktuálnu úlohu ukončí (aj nevyriešenú) a prejde na ďalšiu
+function nextTask() {
+  finishTask(state.category);
+  playTask();
 }
 
 function showTask(task) {
@@ -213,6 +220,7 @@ function showSolution() {
   if (!state.task || board.animation) return;
   if (ui.successDialog.open) ui.successDialog.close();
   state.finished = true;
+  finishTask(state.task.category);
   setStatus('Zobrazujem riešenie…');
   board.showSolution((sol) => {
     const count = state.task.solutions.length;
