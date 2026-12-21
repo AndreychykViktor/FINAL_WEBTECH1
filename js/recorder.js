@@ -79,9 +79,16 @@ export class Recorder {
     ctx.font = `bold ${Math.round(scale * 0.42)}px system-ui, sans-serif`;
     ctx.textBaseline = 'middle';
     ctx.fillText(`Škrt! – ${this.getTitle()}`, scale * 0.3, (this.header * scale) / 2);
+    const timer = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+    const timerX = this.canvas.width - scale * 0.3;
+    const timerY = (this.header * scale) / 2;
     ctx.fillStyle = '#c0392b';
     ctx.textAlign = 'right';
-    ctx.fillText(`● ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`, this.canvas.width - scale * 0.3, (this.header * scale) / 2);
+    ctx.fillText(timer, timerX, timerY);
+    // červená bodka nahrávania pred časom
+    ctx.beginPath();
+    ctx.arc(timerX - ctx.measureText(timer).width - scale * 0.25, timerY, scale * 0.12, 0, Math.PI * 2);
+    ctx.fill();
     ctx.textAlign = 'left';
 
     // súradnice plochy -> pixely

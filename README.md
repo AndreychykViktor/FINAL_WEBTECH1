@@ -17,7 +17,7 @@ myšou na počítači alebo prstom na mobile/tablete. Hra obsahuje **18 úloh v 
 | Rímske číslice | VI−I=VII, VI−I=VIII, IV>V, X+I=IX, V+I=IV, V−III=VII |
 | Logické úlohy | tri štvorce, dva štvorce, štyri štvorce, kríž, tri trojuholníky, veľký trojuholník |
 
-Viaceré úlohy majú viac riešení (napr. 6+4=4 → 0+4=4 alebo 8−4=4; IV>V → VI>V alebo V>IV;
+Viaceré úlohy majú viac riešení (napr. 6+4=4 na 0+4=4 alebo 8−4=4; IV>V na VI>V alebo V>IV;
 všetky logické úlohy).
 
 ## Splnenie bodov zadania
@@ -25,7 +25,7 @@ všetky logické úlohy).
 | Bod | Riešenie |
 |---|---|
 | (1) responzivita | flexibilné rozloženie (flex/grid, `clamp`), hracia plocha je SVG s `viewBox`, takže sa grafika škáluje bez straty kvality |
-| (2) zápalka, posun, otáčanie, ukladanie nad seba | zápalka v SVG má zaoblenú hlavičku (elipsa); ťahanie cez **Pointer Events** (jeden kód pre myš, dotyk aj pero; HTML5 Drag and Drop API na dotykových zariadeniach nefunguje spoľahlivo); otáčanie tlačidlami ↺/↻ (30°), dvojklikom/dvojitým ťuknutím (90°) alebo klávesmi Q/E; dve zápalky môžu ležať krížom cez seba – znamienko **plus** (napr. úloha VI−I=VIII → VI+I=VII, 9−5=7 → 2+5=7) |
+| (2) zápalka, posun, otáčanie, ukladanie nad seba | zápalka v SVG má zaoblenú hlavičku (elipsa); ťahanie cez **Pointer Events** (jeden kód pre myš, dotyk aj pero; HTML5 Drag and Drop API na dotykových zariadeniach nefunguje spoľahlivo); otáčanie tlačidlami „Otočiť doľava/doprava“ (30°), dvojklikom/dvojitým ťuknutím (90°) alebo klávesmi Q/E; dve zápalky môžu ležať krížom cez seba – znamienko **plus** (napr. úloha VI−I=VIII na VI+I=VII, 9−5=7 na 2+5=7) |
 | (3), (4) kategórie a min. 15 úloh | 3 kategórie × 6 úloh, výber kategórie na úvodnej obrazovke |
 | (5) JSON | `data/tasks.json` – kategórie, úlohy, zadanie, nápoveda a všetky riešenia (formát nižšie) |
 | (6) náhodné poradie | ďalšia úloha sa vyberá náhodne spomedzi neodohraných úloh vybranej kategórie |
