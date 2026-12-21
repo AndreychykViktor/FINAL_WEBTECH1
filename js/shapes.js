@@ -7,6 +7,7 @@ export const SVG_NS = 'http://www.w3.org/2000/svg';
 export const STICK = { x: -0.47, y: -0.045, width: 0.86, height: 0.09, rx: 0.03 };
 export const HEAD = { cx: 0.39, cy: 0, rx: 0.09, ry: 0.072 };
 export const GRID_DOT_RADIUS = 0.05;
+export const BOARD_RADIUS = 0.25;      // zaoblenie rohov hracej plochy a odkladacieho priestoru
 
 // SVG element s atribútmi
 export function svgEl(name, attrs = {}) {

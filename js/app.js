@@ -1,13 +1,15 @@
 // Hlavná logika stránky: načítanie úloh z JSON, výber kategórie, priebeh hry,
 // nápoveda, riešenie, reset, videozáznam, senzory a registrácia PWA.
 
-import { Board } from './board.js';
+import { Board, ROTATE_STEP } from './board.js';
 import { nextTaskId, currentTaskId, finishTask, playedIds, roundOf, solvedCount, markSolved } from './progress.js';
 import { initSensors } from './sensors.js';
 import { Recorder, recordingSupported } from './recorder.js';
 import { svgEl, matchShape } from './shapes.js';
 
 const TASKS_URL = 'data/tasks.json';
+const RECORD_AUTO_STOP_MS = 1500;   // po vyriešení sa nahrávanie ešte chvíľu nechá bežať
+const PREVIEW_PADDING = 0.7;        // okraj okolo zápaliek v náhľade kategórie
 
 const $ = (id) => document.getElementById(id);
 
@@ -132,9 +134,11 @@ function createPreview(task) {
   // výrez podľa zápaliek (nie celej plochy), aby bol náhľad dosť veľký
   const xs = task.matches.map((m) => m[0]);
   const ys = task.matches.map((m) => m[1]);
-  const minX = Math.min(...xs) - 0.7;
-  const minY = Math.min(...ys) - 0.7;
-  svg.setAttribute('viewBox', `${minX} ${minY} ${Math.max(...xs) + 0.7 - minX} ${Math.max(...ys) + 0.7 - minY}`);
+  const minX = Math.min(...xs) - PREVIEW_PADDING;
+  const minY = Math.min(...ys) - PREVIEW_PADDING;
+  const width = Math.max(...xs) + PREVIEW_PADDING - minX;
+  const height = Math.max(...ys) + PREVIEW_PADDING - minY;
+  svg.setAttribute('viewBox', `${minX} ${minY} ${width} ${height}`);
   svg.setAttribute('class', 'category-preview');
   svg.setAttribute('aria-hidden', 'true');
   task.matches.forEach(([x, y, a]) => {
@@ -207,7 +211,7 @@ function checkSolved() {
     + (others > 0 ? ` Táto úloha má aj ${others === 1 ? 'ďalšie riešenie' : `ďalšie riešenia (${others})`}.` : '');
   ui.successDialog.showModal();
   // pri nahrávaní sa po vyriešení video po chvíli samo ukončí
-  if (recorder.active) setTimeout(() => { if (recorder.active) stopRecording(); }, 1500);
+  if (recorder.active) setTimeout(() => { if (recorder.active) stopRecording(); }, RECORD_AUTO_STOP_MS);
 }
 
 function showHint() {
@@ -292,8 +296,8 @@ function initPwa() {
 // ---------- Inicializácia ----------
 
 function bindEvents() {
-  ui.rotateLeft.addEventListener('click', () => board.rotateSelected(-30));
-  ui.rotateRight.addEventListener('click', () => board.rotateSelected(30));
+  ui.rotateLeft.addEventListener('click', () => board.rotateSelected(-ROTATE_STEP));
+  ui.rotateRight.addEventListener('click', () => board.rotateSelected(ROTATE_STEP));
   ui.hint.addEventListener('click', showHint);
   ui.solution.addEventListener('click', showSolution);
   ui.reset.addEventListener('click', resetTask);
