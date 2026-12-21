@@ -5,6 +5,7 @@ import { Board } from './board.js';
 import { nextTaskId, currentTaskId, finishTask, playedIds, roundOf, solvedCount, markSolved } from './progress.js';
 import { initSensors } from './sensors.js';
 import { Recorder, recordingSupported } from './recorder.js';
+import { svgEl, matchShape } from './shapes.js';
 
 const TASKS_URL = 'data/tasks.json';
 
@@ -127,8 +128,7 @@ function createCategoryCard(category) {
 
 // Malý náhľad zápaliek z prvej úlohy kategórie (dekorácia karty)
 function createPreview(task) {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
+  const svg = svgEl('svg');
   // výrez podľa zápaliek (nie celej plochy), aby bol náhľad dosť veľký
   const xs = task.matches.map((m) => m[0]);
   const ys = task.matches.map((m) => m[1]);
@@ -138,15 +138,8 @@ function createPreview(task) {
   svg.setAttribute('class', 'category-preview');
   svg.setAttribute('aria-hidden', 'true');
   task.matches.forEach(([x, y, a]) => {
-    const g = document.createElementNS(ns, 'g');
-    g.setAttribute('transform', `translate(${x} ${y}) rotate(${a})`);
-    const stick = document.createElementNS(ns, 'rect');
-    Object.entries({ x: -0.47, y: -0.045, width: 0.86, height: 0.09, rx: 0.03, class: 'preview-stick' })
-      .forEach(([k, v]) => stick.setAttribute(k, v));
-    const head = document.createElementNS(ns, 'ellipse');
-    Object.entries({ cx: 0.39, cy: 0, rx: 0.09, ry: 0.072, class: 'preview-head' })
-      .forEach(([k, v]) => head.setAttribute(k, v));
-    g.append(stick, head);
+    const g = svgEl('g', { transform: `translate(${x} ${y}) rotate(${a})` });
+    g.append(...matchShape('preview-stick', 'preview-head'));
     svg.append(g);
   });
   return svg;

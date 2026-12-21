@@ -60,6 +60,7 @@ js/app.js               hlavná logika (kategórie, priebeh hry, nápoveda, rie�
 js/board.js             SVG hracia plocha, drag & drop, otáčanie, prichytávanie, kontrola riešenia
 js/progress.js          pamätanie odohraných úloh (localStorage)
 js/sensors.js           naklonenie a zatrasenie mobilu
+js/shapes.js            spoločný tvar zápalky a mriežky (plocha, náhľad, video)
 js/recorder.js          videozáznam
 data/tasks.json         definícia úloh a riešení
 icons/                  favicon a ikony aplikácie

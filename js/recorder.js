@@ -1,6 +1,8 @@
 // Videozáznam riešenia: hracia plocha sa každý snímok prekreslí do <canvas>,
 // z neho sa cez captureStream() a MediaRecorder vytvorí video.
 
+import { STICK, HEAD, GRID_DOT_RADIUS, gridPoints } from './shapes.js';
+
 const WIDTH = 1280;
 const FPS = 30;
 const TYPES = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
@@ -107,15 +109,13 @@ function roundRect(ctx, x, y, w, h, r, color) {
   ctx.fill();
 }
 
-function drawGrid(ctx, { type, cols, rows }) {
+function drawGrid(ctx, grid) {
   ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
-  for (let j = 0; j <= rows; j++) {
-    for (let i = 0; i <= cols; i++) {
-      ctx.beginPath();
-      ctx.arc(type === 'triangle' ? i + j / 2 : i, type === 'triangle' ? (j * Math.sqrt(3)) / 2 : j, 0.05, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
+  gridPoints(grid).forEach(({ x, y }) => {
+    ctx.beginPath();
+    ctx.arc(x, y, GRID_DOT_RADIUS, 0, Math.PI * 2);
+    ctx.fill();
+  });
 }
 
 function drawMatch(ctx, { x, y, a }) {
@@ -124,11 +124,11 @@ function drawMatch(ctx, { x, y, a }) {
   ctx.rotate((a * Math.PI) / 180);
   ctx.fillStyle = '#e8c07d';
   ctx.beginPath();
-  ctx.roundRect(-0.47, -0.045, 0.86, 0.09, 0.03);
+  ctx.roundRect(STICK.x, STICK.y, STICK.width, STICK.height, STICK.rx);
   ctx.fill();
   ctx.fillStyle = '#b8281f';
   ctx.beginPath();
-  ctx.ellipse(0.39, 0, 0.09, 0.072, 0, 0, Math.PI * 2);
+  ctx.ellipse(HEAD.cx, HEAD.cy, HEAD.rx, HEAD.ry, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }

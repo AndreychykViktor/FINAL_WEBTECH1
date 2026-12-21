@@ -1,7 +1,8 @@
 // Hracia plocha: vykreslenie zápaliek v SVG, drag & drop (myš aj dotyk cez Pointer Events),
 // otáčanie, prichytávanie k pozíciám a kontrola riešenia.
 
-const SVG_NS = 'http://www.w3.org/2000/svg';
+import { svgEl as el, matchShape, gridPoints, GRID_DOT_RADIUS } from './shapes.js';
+
 const ROTATE_STEP = 30;          // krok otočenia v stupňoch
 const SNAP_DISTANCE = 0.45;      // do akej vzdialenosti sa zápalka prichytí k pozícii
 const SNAP_ANGLE = 20;           // povolený rozdiel uhla pri prichytení
@@ -23,12 +24,6 @@ function distance(a, b) {
 
 function samePlace(match, [x, y, a]) {
   return distance(match, { x, y }) < POS_TOLERANCE && angleDiff(match.a, a) < ANGLE_TOLERANCE;
-}
-
-function el(name, attrs = {}) {
-  const node = document.createElementNS(SVG_NS, name);
-  Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
-  return node;
 }
 
 export class Board {
@@ -102,26 +97,21 @@ export class Board {
     this.matches.forEach((m) => this.layer.append(this.createMatch(m)));
   }
 
-  buildGrid({ type, cols, rows }) {
+  buildGrid(grid) {
     const g = el('g', { class: 'grid' });
-    for (let j = 0; j <= rows; j++) {
-      for (let i = 0; i <= cols; i++) {
-        const cx = type === 'triangle' ? i + j / 2 : i;
-        const cy = type === 'triangle' ? (j * Math.sqrt(3)) / 2 : j;
-        g.append(el('circle', { cx, cy, r: 0.05 }));
-      }
-    }
+    gridPoints(grid).forEach(({ x, y }) => g.append(el('circle', { cx: x, cy: y, r: GRID_DOT_RADIUS })));
     return g;
   }
 
   createMatch(m) {
     const g = el('g', { class: 'match', tabindex: '0', role: 'button', 'aria-label': `Zápalka ${m.id + 1}` });
+    const [stick, head] = matchShape('match-stick', 'match-head');
     g.append(
-      el('rect', { class: 'match-hit', x: -0.5, y: -0.17, width: 1, height: 0.34 }),
+      el('rect', { class: 'match-hit', x: -0.5, y: -0.17, width: 1, height: 0.34 }),         // väčšia plocha na chytenie prstom
       el('rect', { class: 'match-glow', x: -0.52, y: -0.11, width: 1.04, height: 0.22, rx: 0.11 }),
-      el('rect', { class: 'match-stick', x: -0.47, y: -0.045, width: 0.86, height: 0.09, rx: 0.03 }),
+      stick,
       el('rect', { class: 'match-shine', x: -0.45, y: -0.035, width: 0.82, height: 0.025, rx: 0.012 }),
-      el('ellipse', { class: 'match-head', cx: 0.39, cy: 0, rx: 0.09, ry: 0.072 })
+      head
     );
     m.node = g;
     this.position(m);
