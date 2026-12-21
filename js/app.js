@@ -1,12 +1,15 @@
 // Hlavná logika stránky: načítanie úloh z JSON, výber kategórie, priebeh hry,
 // nápoveda, riešenie, reset, videozáznam, senzory a registrácia PWA.
 
-import { Board } from './board.js';
-import { nextTaskId, playedIds, roundOf, solvedCount, markSolved } from './progress.js';
+import { Board, ROTATE_STEP } from './board.js';
+import { nextTaskId, currentTaskId, finishTask, playedIds, roundOf, solvedCount, markSolved } from './progress.js';
 import { initSensors } from './sensors.js';
 import { Recorder, recordingSupported } from './recorder.js';
+import { svgEl, matchShape, toPlace } from './shapes.js';
 
 const TASKS_URL = 'data/tasks.json';
+const RECORD_AUTO_STOP_MS = 1500;   // po vyriešení sa nahrávanie ešte chvíľu nechá bežať
+const PREVIEW_PADDING = 0.7;        // okraj okolo zápaliek v náhľade kategórie
 
 const $ = (id) => document.getElementById(id);
 
@@ -82,6 +85,12 @@ async function loadTasks() {
   return response.json();
 }
 
+// Rôzne riešenia úlohy podľa zápisu. Ten istý výsledok s inak položenými zápalkami
+// (napr. V+II=VII z ktorejkoľvek I) je v JSON-e viackrát, ale je to jedno riešenie.
+function distinctLabels(task) {
+  return [...new Set(task.solutions.map((s) => s.label))];
+}
+
 // ---------- Výber kategórie ----------
 
 function showCategories() {
@@ -113,7 +122,7 @@ function createCategoryCard(category) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'btn btn-primary';
-  button.textContent = 'Hrať';
+  button.textContent = currentTaskId(category.id, ids) ? 'Pokračovať' : 'Hrať';
   button.addEventListener('click', () => startCategory(category.id));
   card.append(preview, title, desc, bar, info, button);
   return card;
@@ -121,26 +130,21 @@ function createCategoryCard(category) {
 
 // Malý náhľad zápaliek z prvej úlohy kategórie (dekorácia karty)
 function createPreview(task) {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
+  const svg = svgEl('svg');
   // výrez podľa zápaliek (nie celej plochy), aby bol náhľad dosť veľký
-  const xs = task.matches.map((m) => m[0]);
-  const ys = task.matches.map((m) => m[1]);
-  const minX = Math.min(...xs) - 0.7;
-  const minY = Math.min(...ys) - 0.7;
-  svg.setAttribute('viewBox', `${minX} ${minY} ${Math.max(...xs) + 0.7 - minX} ${Math.max(...ys) + 0.7 - minY}`);
+  const places = task.matches.map(toPlace);
+  const xs = places.map((p) => p.x);
+  const ys = places.map((p) => p.y);
+  const minX = Math.min(...xs) - PREVIEW_PADDING;
+  const minY = Math.min(...ys) - PREVIEW_PADDING;
+  const width = Math.max(...xs) + PREVIEW_PADDING - minX;
+  const height = Math.max(...ys) + PREVIEW_PADDING - minY;
+  svg.setAttribute('viewBox', `${minX} ${minY} ${width} ${height}`);
   svg.setAttribute('class', 'category-preview');
   svg.setAttribute('aria-hidden', 'true');
-  task.matches.forEach(([x, y, a]) => {
-    const g = document.createElementNS(ns, 'g');
-    g.setAttribute('transform', `translate(${x} ${y}) rotate(${a})`);
-    const stick = document.createElementNS(ns, 'rect');
-    Object.entries({ x: -0.47, y: -0.045, width: 0.86, height: 0.09, rx: 0.03, class: 'preview-stick' })
-      .forEach(([k, v]) => stick.setAttribute(k, v));
-    const head = document.createElementNS(ns, 'ellipse');
-    Object.entries({ cx: 0.39, cy: 0, rx: 0.09, ry: 0.072, class: 'preview-head' })
-      .forEach(([k, v]) => head.setAttribute(k, v));
-    g.append(stick, head);
+  places.forEach(({ x, y, a }) => {
+    const g = svgEl('g', { transform: `translate(${x} ${y}) rotate(${a})` });
+    g.append(...matchShape('preview-stick', 'preview-head'));
     svg.append(g);
   });
   return svg;
@@ -160,15 +164,22 @@ function startCategory(categoryId) {
   state.category = categoryId;
   ui.categoryView.hidden = true;
   ui.playView.hidden = false;
-  nextTask();
+  playTask();
   $('hra').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-function nextTask() {
+// zobrazí rozohranú úlohu kategórie, inak náhodnú neodohranú
+function playTask() {
   if (recorder.active) stopRecording();
   const tasks = tasksOf(state.category);
   const id = nextTaskId(state.category, tasks.map((t) => t.id));
   showTask(tasks.find((t) => t.id === id));
+}
+
+// aktuálnu úlohu ukončí (aj nevyriešenú) a prejde na ďalšiu
+function nextTask() {
+  finishTask(state.category);
+  playTask();
 }
 
 function showTask(task) {
@@ -195,13 +206,13 @@ function checkSolved() {
   board.select(null);
   markSolved(state.task.category, state.task.id);
   const label = state.task.solutions[index].label;
-  const others = state.task.solutions.length - 1;
+  const others = distinctLabels(state.task).filter((l) => l !== label).length;
   setStatus(`Správne! ${label}`, 'success');
   ui.successText.textContent = `Úloha „${state.task.title}“ je vyriešená správne: ${label}.`
     + (others > 0 ? ` Táto úloha má aj ${others === 1 ? 'ďalšie riešenie' : `ďalšie riešenia (${others})`}.` : '');
   ui.successDialog.showModal();
   // pri nahrávaní sa po vyriešení video po chvíli samo ukončí
-  if (recorder.active) setTimeout(() => { if (recorder.active) stopRecording(); }, 1500);
+  if (recorder.active) setTimeout(() => { if (recorder.active) stopRecording(); }, RECORD_AUTO_STOP_MS);
 }
 
 function showHint() {
@@ -213,9 +224,10 @@ function showSolution() {
   if (!state.task || board.animation) return;
   if (ui.successDialog.open) ui.successDialog.close();
   state.finished = true;
+  finishTask(state.task.category);
   setStatus('Zobrazujem riešenie…');
   board.showSolution((sol) => {
-    const count = state.task.solutions.length;
+    const count = distinctLabels(state.task).length;
     setStatus(`Riešenie: ${sol.label}.${count > 1 ? ` (Úloha má ${count} riešení.)` : ''} Stlač Reset a skús to znova alebo pokračuj ďalšou úlohou.`, 'info');
   });
 }
@@ -285,8 +297,8 @@ function initPwa() {
 // ---------- Inicializácia ----------
 
 function bindEvents() {
-  ui.rotateLeft.addEventListener('click', () => board.rotateSelected(-30));
-  ui.rotateRight.addEventListener('click', () => board.rotateSelected(30));
+  ui.rotateLeft.addEventListener('click', () => board.rotateSelected(-ROTATE_STEP));
+  ui.rotateRight.addEventListener('click', () => board.rotateSelected(ROTATE_STEP));
   ui.hint.addEventListener('click', showHint);
   ui.solution.addEventListener('click', showSolution);
   ui.reset.addEventListener('click', resetTask);

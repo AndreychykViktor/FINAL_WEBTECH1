@@ -1,7 +1,7 @@
 // Service worker – hra funguje aj offline.
 // Stratégia "najprv sieť": keď je server dostupný, vždy sa načíta aktuálna verzia
 // súborov (žiadne staré CSS/JS po úprave); bez siete sa použije uložená kópia.
-const CACHE = 'skrt-v4';
+const CACHE = 'skrt-v5';
 const APP_SHELL = [
   './',
   'index.html',
@@ -11,6 +11,7 @@ const APP_SHELL = [
   'js/progress.js',
   'js/recorder.js',
   'js/sensors.js',
+  'js/shapes.js',
   'data/tasks.json',
   'manifest.webmanifest',
   'icons/favicon.svg',

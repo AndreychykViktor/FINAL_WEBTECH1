@@ -2,7 +2,7 @@
 
 Záverečné zadanie z predmetu **WEBTE1**, ZS 2026/2027.
 
-- **Autori (tím):** Viktor Andreychyk, _doplniť meno spoluautora_
+- **Autori (tím):** Viktor Andreychyk, Viktor Shishmarev
 - **Odkaz na školský server:** _doplniť po nahratí_
 
 ## Čo je Škrt!
@@ -17,7 +17,7 @@ myšou na počítači alebo prstom na mobile/tablete. Hra obsahuje **18 úloh v 
 | Rímske číslice | VI−I=VII, VI−I=VIII, IV>V, X+I=IX, V+I=IV, V−III=VII |
 | Logické úlohy | tri štvorce, dva štvorce, štyri štvorce, kríž, tri trojuholníky, veľký trojuholník |
 
-Viaceré úlohy majú viac riešení (napr. 6+4=4 → 0+4=4 alebo 8−4=4; IV>V → VI>V alebo V>IV;
+Viaceré úlohy majú viac riešení (napr. 6+4=4 na 0+4=4 alebo 8−4=4; IV>V na VI>V alebo V>IV;
 všetky logické úlohy).
 
 ## Splnenie bodov zadania
@@ -25,12 +25,12 @@ všetky logické úlohy).
 | Bod | Riešenie |
 |---|---|
 | (1) responzivita | flexibilné rozloženie (flex/grid, `clamp`), hracia plocha je SVG s `viewBox`, takže sa grafika škáluje bez straty kvality |
-| (2) zápalka, posun, otáčanie, ukladanie nad seba | zápalka v SVG má zaoblenú hlavičku (elipsa); ťahanie cez **Pointer Events** (jeden kód pre myš, dotyk aj pero; HTML5 Drag and Drop API na dotykových zariadeniach nefunguje spoľahlivo); otáčanie tlačidlami ↺/↻ (30°), dvojklikom/dvojitým ťuknutím (90°) alebo klávesmi Q/E; dve zápalky môžu ležať krížom cez seba – znamienko **plus** (napr. úloha VI−I=VIII → VI+I=VII, 9−5=7 → 2+5=7) |
+| (2) zápalka, posun, otáčanie, ukladanie nad seba | zápalka v SVG má zaoblenú hlavičku (elipsa); ťahanie cez **Pointer Events** (jeden kód pre myš, dotyk aj pero; HTML5 Drag and Drop API na dotykových zariadeniach nefunguje spoľahlivo); otáčanie tlačidlami „Otočiť doľava/doprava“ (30°), dvojklikom/dvojitým ťuknutím (90°) alebo klávesmi Q/E; dve zápalky môžu ležať krížom cez seba – znamienko **plus** (napr. úloha VI−I=VIII na VI+I=VII, 9−5=7 na 2+5=7) |
 | (3), (4) kategórie a min. 15 úloh | 3 kategórie × 6 úloh, výber kategórie na úvodnej obrazovke |
 | (5) JSON | `data/tasks.json` – kategórie, úlohy, zadanie, nápoveda a všetky riešenia (formát nižšie) |
 | (6) náhodné poradie | ďalšia úloha sa vyberá náhodne spomedzi neodohraných úloh vybranej kategórie |
-| (7) prerušenie hry | odohrané úlohy sa ukladajú do `localStorage` (`js/progress.js`). Úloha sa počíta za odohranú hneď po zobrazení. Kým nie sú odohrané všetky úlohy kategórie, žiadna sa nezopakuje – ani po zatvorení prehliadača; potom začne nové kolo |
-| (8) ukončenie, nápoveda, riešenie, reset, senzory | po správnom riešení sa zobrazí dialóg; tlačidlá Nápoveda, Riešenie (animovaný presun zápaliek), Reset. Na mobile: **naklonenie doľava** (`deviceorientation`, gamma < −40°) zobrazí riešenie, **dve krátke zatrasenia** (`devicemotion`) zresetujú úlohu. Na iOS sa senzory povoľujú tlačidlom |
+| (7) prerušenie hry | odohrané úlohy sa ukladajú do `localStorage` (`js/progress.js`). Úloha sa počíta za odohranú hneď po zobrazení. Kým nie sú odohrané všetky úlohy kategórie, žiadna sa nezopakuje – ani po zatvorení prehliadača; potom začne nové kolo. Rozohraná úloha sa pamätá (`current`): po návrate do kategórie alebo obnovení stránky sa zobrazí znova (tlačidlo „Pokračovať“), takže opakované „Hrať“ úlohy nemíňa. Za dokončenú sa považuje po vyriešení, zobrazení riešenia alebo stlačení „Ďalšia úloha“ |
+| (8) ukončenie, nápoveda, riešenie, reset, senzory | po správnom riešení sa zobrazí dialóg; tlačidlá Nápoveda, Riešenie (animovaný presun zápaliek), Reset. Na mobile: **naklonenie doľava** (`deviceorientation`; skutočný náklon obrazovky > 30° vypočítaný z matice rotácie, funguje v každej orientácii) zobrazí riešenie, **dve krátke zatrasenia** (`devicemotion`; zatrasenie = krátky úsek nad prahom ukončený pokojom, dlhé trasenie sa nepočíta) zresetujú úlohu. Na iOS sa senzory povoľujú tlačidlom |
 | (9) videozáznam | `MediaRecorder` + `canvas.captureStream()` – hracia plocha sa každý snímok prekresľuje do canvasu; po zastavení (alebo automaticky po vyriešení) sa video dá pozrieť a stiahnuť (WebM v Chrome/Firefox, MP4 v Safari) |
 | (10) popis a návod, tlač | sekcia „Popis a návod“ vrátane pokynov len pre mobil; pri tlači (`@media print`) sa tlačí iba táto časť, bez menu a hracej plochy |
 | (11) detaily | názov hry **Škrt!**, favicon (SVG + PNG), ikony PWA |
@@ -60,6 +60,7 @@ js/app.js               hlavná logika (kategórie, priebeh hry, nápoveda, rie�
 js/board.js             SVG hracia plocha, drag & drop, otáčanie, prichytávanie, kontrola riešenia
 js/progress.js          pamätanie odohraných úloh (localStorage)
 js/sensors.js           naklonenie a zatrasenie mobilu
+js/shapes.js            spoločný tvar zápalky a mriežky (plocha, náhľad, video)
 js/recorder.js          videozáznam
 data/tasks.json         definícia úloh a riešení
 icons/                  favicon a ikony aplikácie

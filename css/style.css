@@ -7,6 +7,9 @@
   --accent: #c0392b;
   --accent-dark: #962d22;
   --wood: #e8c07d;
+  --wood-shine: #f8e2b4;
+  --tray: #e3d5bd;
+  --grid-dot: rgba(255, 255, 255, 0.25);
   --board: #1d2b36;
   --line: #e1d4bf;
   --ok: #1e7d4f;
@@ -372,11 +375,11 @@ progress {
 }
 
 .grid circle {
-  fill: rgba(255, 255, 255, 0.25);
+  fill: var(--grid-dot);
 }
 
 .tray {
-  fill: #e3d5bd;
+  fill: var(--tray);
   stroke: #b9a585;
   stroke-width: 0.03;
   stroke-dasharray: 0.12 0.08;
@@ -404,15 +407,15 @@ progress {
 }
 
 .match-stick {
-  fill: #e8c07d;
+  fill: var(--wood);
 }
 
 .match-shine {
-  fill: #f8e2b4;
+  fill: var(--wood-shine);
 }
 
 .match-head {
-  fill: #c0392b;
+  fill: var(--accent);
 }
 
 /* výber: zvýrazní sa len samotná zápalka (bez rámika, filtrov a zmeny rozmerov) */

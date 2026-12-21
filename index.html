@@ -48,13 +48,13 @@
             <h2 id="task-title">Úloha</h2>
             <p id="task-assignment" class="assignment"></p>
           </div>
-          <button type="button" id="back-btn" class="btn btn-ghost">← Kategórie</button>
+          <button type="button" id="back-btn" class="btn btn-ghost">Späť na kategórie</button>
         </div>
 
         <div class="toolbar" role="toolbar" aria-label="Ovládanie úlohy">
           <div class="toolbar-group">
-            <button type="button" id="rotate-left-btn" class="btn" disabled title="Otočiť vybranú zápalku doľava (klávesa Q)">↺ Otočiť</button>
-            <button type="button" id="rotate-right-btn" class="btn" disabled title="Otočiť vybranú zápalku doprava (klávesa E)">Otočiť ↻</button>
+            <button type="button" id="rotate-left-btn" class="btn" disabled title="Otočiť vybranú zápalku doľava (klávesa Q)">Otočiť doľava</button>
+            <button type="button" id="rotate-right-btn" class="btn" disabled title="Otočiť vybranú zápalku doprava (klávesa E)">Otočiť doprava</button>
           </div>
           <div class="toolbar-group">
             <button type="button" id="hint-btn" class="btn">Nápoveda</button>
@@ -63,7 +63,7 @@
           </div>
           <div class="toolbar-group">
             <button type="button" id="record-btn" class="btn btn-record"><span class="rec-dot" aria-hidden="true"></span><span id="record-label">Nahrávať video</span></button>
-            <button type="button" id="next-btn" class="btn btn-primary">Ďalšia úloha →</button>
+            <button type="button" id="next-btn" class="btn btn-primary">Ďalšia úloha</button>
           </div>
         </div>
 
@@ -114,6 +114,7 @@
         <article class="guide-card">
           <h3><span class="card-badge" aria-hidden="true"></span>Poradie úloh</h3>
           <p>Každá kategória obsahuje aspoň 5 úloh a zobrazujú sa v náhodnom poradí. Hra si pamätá, ktoré úlohy si už hral(a): kým neodohráš všetky úlohy kategórie, žiadna sa nezopakuje, ani keď hru prerušíš a vrátiš sa k nej neskôr. Potom sa začne nové kolo.</p>
+          <p>Rozohranú úlohu si hra tiež pamätá: po návrate do kategórie (tlačidlo <em>Pokračovať</em>) sa zobrazí znova, kým ju nevyriešiš, nepozrieš si riešenie alebo neprejdeš na ďalšiu úlohu.</p>
           <p>Niektoré úlohy majú viac správnych riešení – uznané je každé z nich.</p>
         </article>
 
@@ -123,7 +124,7 @@
             <li>V časti <a href="#hra">Hra</a> si vyber kategóriu a stlač <em>Hrať</em>.</li>
             <li>Prečítaj si zadanie nad hracou plochou (napr. „Presuň 1 zápalku tak, aby rovnosť platila“).</li>
             <li>Zápalku chyť a ťahaj na nové miesto. Keď ju pustíš blízko vhodného miesta, sama sa tam presne usadí.</li>
-            <li>Ak treba zápalku otočiť, klikni alebo ťukni na ňu (zvýrazní sa) a použi tlačidlá <em>↺ Otočiť</em> / <em>Otočiť ↻</em> (o 30°). Dvojklik (dvojité ťuknutie) ju otočí o 90°.</li>
+            <li>Ak treba zápalku otočiť, klikni alebo ťukni na ňu (zvýrazní sa) a použi tlačidlá <em>Otočiť doľava</em> / <em>Otočiť doprava</em> (o 30°). Dvojklik (dvojité ťuknutie) ju otočí o 90°.</li>
             <li>Dve zápalky sa môžu prekrývať – znamienko plus vznikne tak, že zvislú zápalku položíš krížom cez vodorovnú.</li>
             <li>Pri úlohách typu „odober“ ťahaj zápalky do <em>odkladacieho priestoru</em> pod hracou plochou.</li>
             <li>Keď je úloha vyriešená správne, hra ti to oznámi. Pokračuj tlačidlom <em>Ďalšia úloha</em>.</li>
@@ -145,7 +146,7 @@
           <h3><span class="card-badge" aria-hidden="true"></span>Ovládanie na počítači</h3>
           <ul>
             <li>Ťahanie zápalky myšou, klik = výber zápalky, dvojklik = otočenie o 90°.</li>
-            <li>Klávesnica: <kbd>Tab</kbd> vyberie zápalku, šípky ju posúvajú, <kbd>Q</kbd> / <kbd>E</kbd> ju otáčajú.</li>
+            <li>Klávesnica: <kbd>Tab</kbd> vyberie zápalku, šípky ju presunú na najbližšie voľné miesto v danom smere (pri úlohách „odober“ ju šípka dole odloží do odkladacieho priestoru), <kbd>Q</kbd> / <kbd>E</kbd> ju otáčajú.</li>
           </ul>
         </article>
 
@@ -153,8 +154,8 @@
           <h3><span class="card-badge" aria-hidden="true"></span>Len pre mobil a tablet</h3>
           <ul>
             <li>Zápalku posúvaj prstom, ťuknutím ju vyberieš, dvojitým ťuknutím otočíš o 90°.</li>
-            <li><strong>Nakloň zariadenie doľava</strong> (držané na výšku) – zobrazí sa riešenie aktuálnej úlohy.</li>
-            <li><strong>Dvakrát krátko zatras</strong> zariadením – aktuálna úloha sa zresetuje.</li>
+            <li><strong>Nakloň zariadenie doľava</strong> (asi o 30°, na výšku aj na šírku) – zobrazí sa riešenie aktuálnej úlohy.</li>
+            <li><strong>Dvakrát krátko zatras</strong> zariadením (s krátkou pauzou medzi zatraseniami) – aktuálna úloha sa zresetuje.</li>
             <li>Na iPhone/iPade treba senzory najprv povoliť tlačidlom <em>Povoliť senzory</em> pod hracou plochou.</li>
             <li>Hru si môžeš nainštalovať ako aplikáciu (tlačidlo <em>Nainštalovať</em> alebo „Pridať na plochu“). Nainštalovaná hra funguje aj bez internetu.</li>
           </ul>
@@ -173,7 +174,7 @@
     <p id="success-text">Úloha je vyriešená správne.</p>
     <div class="dialog-actions">
       <button type="button" class="btn" data-close>Zostať</button>
-      <button type="button" id="success-next-btn" class="btn btn-primary">Ďalšia úloha →</button>
+      <button type="button" id="success-next-btn" class="btn btn-primary">Ďalšia úloha</button>
     </div>
   </dialog>
 
