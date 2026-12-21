@@ -1,12 +1,68 @@
 // Senzory na mobile: naklonenie doľava = riešenie, dve krátke zatrasenia = reset.
 
-const TILT_ANGLE = -40;        // gamma (°) – naklonenie doľava pri držaní na výšku
-const TILT_RELEASE = -15;      // po návrate nad túto hodnotu sa gesto znovu "nabije"
-const TILT_HOLD_MS = 250;
-const SHAKE_FORCE = 14;        // m/s² bez gravitácie
-const SHAKE_GAP_MS = 200;      // minimálny odstup dvoch zatrasení
-const SHAKE_WINDOW_MS = 1200;  // dve zatrasenia musia prísť v tomto čase
-const COOLDOWN_MS = 1500;
+const TILT_ANGLE = 30;         // skutočný náklon (°), pri ktorom sa zobrazí riešenie
+const TILT_RELEASE = 10;       // po návrate pod túto hodnotu sa gesto znovu "nabije"
+const TILT_HOLD_MS = 250;      // náklon musí chvíľu trvať (nie náhodné myknutie)
+
+const SHAKE_FORCE = 14;        // m/s² bez gravitácie – nad touto hodnotou sa zariadenie trasie
+const SHAKE_QUIET_MS = 150;    // toľko ms pod prahom = jedno zatrasenie skončilo
+const SHAKE_MAX_MS = 600;      // dlhšie trasenie už nie je "krátke" zatrasenie
+const SHAKE_PAIR_MS = 1000;    // max. pauza medzi prvým a druhým zatrasením
+const COOLDOWN_MS = 1500;      // po resete sa chvíľu ďalšie trasenie ignoruje
+const GRAVITY_FILTER = 0.8;    // dolnopriepustný filter na odhad gravitácie
+
+const DEG = Math.PI / 180;
+
+// O koľko stupňov je obrazovka naklonená doľava (pravý okraj hore), záporné = doprava.
+// Počíta sa z celej orientácie (matica rotácie podľa W3C DeviceOrientation), nie len z gamma,
+// takže funguje pri držaní na výšku, na šírku aj hore nohami.
+export function leftTilt(beta, gamma, screenAngle) {
+  const b = beta * DEG;
+  const g = gamma * DEG;
+  const s = screenAngle * DEG;
+  // zvislá zložka osi "doprava po obrazovke" vo svetových súradniciach
+  const up = -Math.cos(s) * Math.cos(b) * Math.sin(g) - Math.sin(s) * Math.sin(b);
+  return Math.asin(Math.max(-1, Math.min(1, up))) / DEG;
+}
+
+// Rozpoznávanie dvoch krátkych zatrasení. Jedno zatrasenie = úsek, kde sila prekračuje
+// prah, ukončený aspoň SHAKE_QUIET_MS pokojom. Vracia funkciu, ktorá dostáva vzorky.
+export function createShakeDetector(onDoubleShake) {
+  let shakeStart = 0;      // začiatok prebiehajúceho zatrasenia (0 = žiadne)
+  let lastPeak = 0;        // čas poslednej vzorky nad prahom
+  let firstShakeEnd = 0;   // koniec prvého krátkeho zatrasenia (0 = žiadne)
+  let blockedUntil = 0;
+
+  return function sample(force, now) {
+    if (now < blockedUntil) return;
+    if (force >= SHAKE_FORCE) {
+      if (!shakeStart) shakeStart = now;
+      lastPeak = now;
+      return;
+    }
+    if (!shakeStart || now - lastPeak < SHAKE_QUIET_MS) return;
+
+    // zatrasenie práve skončilo
+    const start = shakeStart;
+    shakeStart = 0;
+    if (lastPeak - start > SHAKE_MAX_MS) {
+      firstShakeEnd = 0;   // dlhé trasenie sa nepočíta
+      return;
+    }
+    if (firstShakeEnd && start - firstShakeEnd <= SHAKE_PAIR_MS) {
+      firstShakeEnd = 0;
+      blockedUntil = now + COOLDOWN_MS;
+      onDoubleShake();
+    } else {
+      firstShakeEnd = lastPeak;
+    }
+  };
+}
+
+function screenAngle() {
+  if (screen.orientation) return screen.orientation.angle;
+  return window.orientation || 0;   // staršie iOS
+}
 
 export function initSensors({ onTiltLeft, onDoubleShake, permissionButton, box }) {
   const isTouch = window.matchMedia('(pointer: coarse)').matches;
@@ -15,19 +71,14 @@ export function initSensors({ onTiltLeft, onDoubleShake, permissionButton, box }
 
   let tiltArmed = true;
   let tiltSince = 0;
-  let shakes = [];
-  let lastAction = 0;
-  let lastGravity = null;
-
-  const portrait = () => {
-    const angle = screen.orientation ? screen.orientation.angle : window.orientation || 0;
-    return angle === 0 || angle === 180;
-  };
+  let gravity = null;
+  const shake = createShakeDetector(onDoubleShake);
 
   function handleOrientation(e) {
-    if (e.gamma === null || !portrait()) return;
+    if (e.beta === null || e.gamma === null) return;
     const now = performance.now();
-    if (e.gamma < TILT_ANGLE && tiltArmed) {
+    const tilt = leftTilt(e.beta, e.gamma, screenAngle());
+    if (tilt > TILT_ANGLE && tiltArmed) {
       if (!tiltSince) tiltSince = now;
       if (now - tiltSince > TILT_HOLD_MS) {
         tiltArmed = false;
@@ -36,32 +87,23 @@ export function initSensors({ onTiltLeft, onDoubleShake, permissionButton, box }
       }
     } else {
       tiltSince = 0;
-      if (e.gamma > TILT_RELEASE) tiltArmed = true;
+      if (tilt < TILT_RELEASE) tiltArmed = true;
     }
   }
 
+  // sila pohybu bez gravitácie; ak ju zariadenie nedáva, gravitácia sa odfiltruje
   function force(e) {
     const a = e.acceleration;
     if (a && a.x !== null) return Math.hypot(a.x, a.y, a.z);
-    // zariadenia bez "acceleration": zmena vrátane gravitácie
-    const g = e.accelerationIncludingGravity;
-    if (!g || g.x === null) return 0;
-    const prev = lastGravity;
-    lastGravity = { x: g.x, y: g.y, z: g.z };
-    return prev ? Math.hypot(g.x - prev.x, g.y - prev.y, g.z - prev.z) : 0;
+    const raw = e.accelerationIncludingGravity;
+    if (!raw || raw.x === null) return 0;
+    if (!gravity) gravity = { x: raw.x, y: raw.y, z: raw.z };
+    ['x', 'y', 'z'].forEach((k) => { gravity[k] = GRAVITY_FILTER * gravity[k] + (1 - GRAVITY_FILTER) * raw[k]; });
+    return Math.hypot(raw.x - gravity.x, raw.y - gravity.y, raw.z - gravity.z);
   }
 
   function handleMotion(e) {
-    const now = performance.now();
-    if (now - lastAction < COOLDOWN_MS || force(e) < SHAKE_FORCE) return;
-    shakes = shakes.filter((t) => now - t < SHAKE_WINDOW_MS);
-    if (shakes.length && now - shakes[shakes.length - 1] < SHAKE_GAP_MS) return;
-    shakes.push(now);
-    if (shakes.length >= 2) {
-      shakes = [];
-      lastAction = now;
-      onDoubleShake();
-    }
+    shake(force(e), performance.now());
   }
 
   function start() {
